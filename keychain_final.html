@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Keychain Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f2f2f7;min-height:100vh;display:flex;justify-content:center;padding:1.5rem 1rem}
+.wrap{width:100%;max-width:440px}
+h1{font-size:22px;font-weight:800;color:#111;margin-bottom:2px;letter-spacing:-0.5px}
+.sub{font-size:13px;color:#aaa;margin-bottom:1.25rem}
+.card{background:white;border-radius:18px;padding:1rem 1.25rem;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.ct{font-size:11px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cb{padding:14px 8px;border:2px solid #eee;border-radius:14px;background:white;cursor:pointer;text-align:center;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.cb:active{transform:scale(.97)}
+.cb.on{border-color:#007aff;background:#f0f7ff}
+.cn{font-size:16px;font-weight:700;color:#111}
+.cnote{font-size:11px;color:#007aff;margin-top:2px;font-weight:600}
+.price-legend{background:#f8f8f8;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:12px;color:#555;line-height:2.1}
+.price-legend b{color:#111}
+.section-label{font-size:11px;font-weight:700;color:#bbb;margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+.bead-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5}
+.bead-row:last-of-type{border-bottom:none}
+.bl{flex:1;font-size:15px;font-weight:700;color:#111}
+.tb{font-size:11px;padding:4px 9px;border-radius:99px;font-weight:700;cursor:pointer;border:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.t-met{background:#fff3e0;color:#b45309}
+.t-reg{background:#f0fdf4;color:#166534}
+.t-oth{background:#f0f0ff;color:#4338ca}
+.cw{display:flex;align-items:center;gap:5px}
+.cb2{width:28px;height:28px;border:1.5px solid #e5e7eb;border-radius:9px;background:white;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:#555;-webkit-tap-highlight-color:transparent}
+.cb2:active{background:#f3f4f6;transform:scale(.93)}
+.cv{width:44px;height:28px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;font-weight:700;text-align:center;color:#111}
+.cv:focus{outline:none;border-color:#007aff}
+.db{width:28px;height:28px;border:none;background:none;cursor:pointer;color:#ddd;font-size:19px;display:flex;align-items:center;justify-content:center;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.db:active{background:#fef2f2;color:#dc2626}
+.add-row{display:flex;gap:6px;margin-top:0}
+.add-row input{flex:1;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:11px;font-size:14px;color:#111;min-width:0;-webkit-appearance:none}
+.add-row input:focus{outline:none;border-color:#007aff}
+.add-row select{padding:10px 5px;border:1.5px solid #e5e7eb;border-radius:11px;font-size:12px;color:#111;background:white;-webkit-appearance:none}
+.ab{padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:11px;background:white;cursor:pointer;font-size:20px;color:#007aff;font-weight:700;line-height:1;-webkit-tap-highlight-color:transparent}
+.ab:active{background:#f0f7ff}
+.deco-btn{width:100%;padding:11px;border:1.5px dashed #a5b4fc;border-radius:12px;background:#f5f3ff;cursor:pointer;font-size:14px;font-weight:700;color:#4338ca;-webkit-tap-highlight-color:transparent}
+.deco-btn:active{background:#ede9fe}
+.tc{background:#111;border-radius:18px;padding:1.25rem;margin-bottom:12px}
+.tl{font-size:12px;color:#666;margin-bottom:4px}
+.tn{font-size:40px;font-weight:800;color:white;letter-spacing:-1.5px}
+.tn span{font-size:18px;color:#555;margin-left:4px}
+.bd{font-size:12px;color:#555;margin-top:10px;line-height:2.2}
+.ft{background:#052e16;color:#4ade80;font-size:10px;padding:1px 8px;border-radius:99px;margin-left:4px;font-weight:700}
+/* SUBMIT BUTTON */
+.submit-btn{width:100%;padding:14px;border:none;border-radius:14px;background:#16a34a;color:white;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.submit-btn:hover{background:#15803d}
+.submit-btn:disabled{background:#ccc;cursor:not-allowed}
+.rb{width:100%;padding:12px;border:1.5px solid #e5e7eb;border-radius:14px;background:white;cursor:pointer;font-size:13px;color:#aaa;margin-bottom:2rem;-webkit-tap-highlight-color:transparent}
+.rb:active{background:#f9fafb}
+/* SUBMIT STATUS */
+.sub-status{border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:13px;display:none}
+.sub-ok{background:#f0fdf4;color:#166534}
+.sub-err{background:#fef2f2;color:#991b1b}
+/* BRANCH SELECT */
+.branch-search{width:100%;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:14px;color:#111;background:white;-webkit-appearance:none;font-weight:600;margin-bottom:8px}
+.branch-search:focus{outline:none;border-color:#007aff}
+.branch-select{width:100%;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:14px;color:#111;background:white;-webkit-appearance:none;font-weight:600}
+.branch-select:focus{outline:none;border-color:#007aff}
+/* SETTINGS CARD */
+.settings-toggle{font-size:12px;color:#007aff;cursor:pointer;display:block;text-align:right;margin-bottom:8px}
+.settings-panel{display:none;background:#f8f8f8;border-radius:12px;padding:10px 14px;margin-top:8px}
+.settings-panel input{width:100%;padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:12px;color:#111;margin-top:4px}
+.settings-panel input:focus{outline:none;border-color:#007aff}
+.settings-panel label{font-size:11px;color:#888;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪢 Keychain Calc</h1>
+  <p class="sub">Calculator + Google Sheets CRM</p>
+
+  <!-- SETTINGS -->
+  <div class="card">
+    <span class="settings-toggle" onclick="toggleSettings()">⚙️ Setup Google Sheet URL & Malls</span>
+    <div class="settings-panel" id="settings-panel">
+      <label>Google Apps Script URL</label>
+      <input type="text" id="sheet-url" placeholder="https://script.google.com/macros/s/..." oninput="saveSettings()"/>
+      
+      <button onclick="clearAll()" style="width:100%;margin-top:10px;padding:9px;border:1.5px solid #fca5a5;border-radius:10px;background:#fef2f2;color:#dc2626;font-size:13px;font-weight:700;cursor:pointer">🗑 Clear all saved data</button>
+    </div>
+  </div>
+
+  <!-- BRANCH -->
+  <div class="card">
+    <div class="ct">Branch</div>
+    <input class="branch-search" type="search" id="branch-search" placeholder="Search department store" oninput="buildBranches()"/>
+    <select class="branch-select" id="branch-sel">
+      <option value="">— Select branch —</option>
+    </select>
+  </div>
+
+  <!-- CORD -->
+  <div class="card">
+    <div class="ct">Cord type</div>
+    <div class="cg">
+      <div class="cb" id="c150" onclick="setCord(150)">
+        <div class="cn">150 ฿</div>
+        <div class="cnote">5 beads free</div>
+      </div>
+      <div class="cb" id="c200" onclick="setCord(200)">
+        <div class="cn">200 ฿</div>
+        <div class="cnote">5 beads free</div>
+      </div>
+    </div>
+    <div class="price-legend">
+      <b>✦ Metallic letter</b> — 20 ฿ each<br>
+      <b>○ Regular letter</b> — 10 ฿ each<br>
+      <b>● Deco bead</b> — 10 ฿ each<br>
+      <b>Clip</b> — FREE &nbsp;·&nbsp; Free promo = first 5 beads free, metallic first
+    </div>
+  </div>
+
+  <!-- BEADS -->
+  <div class="card">
+    <div class="ct">Add beads</div>
+    <div class="section-label">Name / letters</div>
+    <div class="add-row" style="margin-bottom:12px">
+      <input type="text" id="bn" placeholder="e.g. FIRSTZ" maxlength="20" oninput="this.value=this.value.toUpperCase()"/>
+      <select id="bt">
+        <option value="metallic_letter">Metallic 20฿</option>
+        <option value="regular_letter">Regular 10฿</option>
+      </select>
+      <button class="ab" onclick="addCustom()">+</button>
+    </div>
+    <div class="section-label">Deco bead (10 ฿ each)</div>
+    <button class="deco-btn" onclick="addDeco()">+ Add deco bead</button>
+  </div>
+
+  <!-- BEAD LIST -->
+  <div class="card" id="bead-card" style="display:none">
+    <div class="ct">Bead list <span id="bead-count-label" style="font-weight:400;color:#ddd"></span></div>
+    <div id="bead-list"></div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="tc">
+    <div class="tl">Total price</div>
+    <div class="tn" id="tot">— <span>฿</span></div>
+    <div class="bd" id="bd">Select cord type to begin.</div>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="card">
+    <div class="ct">Payment method</div>
+    <div class="cg">
+      <div class="cb" id="pay-cash" onclick="setPayment('cash')">
+        <div class="cn">💵 Cash</div>
+      </div>
+      <div class="cb" id="pay-scan" onclick="setPayment('scan')">
+        <div class="cn">📱 Scan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="sub-status" id="sub-status"></div>
+  <button class="submit-btn" id="submit-btn" onclick="submitOrder()">✓ Save to Google Sheet</button>
+  <button class="rb" onclick="resetAll()">↺ New order</button>
+</div>
+
+<script>
+let cord=null, entries=[], eid=0, payment=null;
+
+// Thai department stores / mall branches shown in one searchable dropdown.
+const DEPARTMENT_STORES = [
+  'เซ็นทรัลเวิลด์',
+  'สยามพารากอน',
+  'สยามเซ็นเตอร์',
+  'ไอคอนสยาม',
+  'เซ็นทรัล ชิดลม',
+  'เซ็นทรัล เอ็มบาสซี',
+  'เซ็นทรัล ลาดพร้าว',
+  'เซ็นทรัล ปิ่นเกล้า',
+  'เซ็นทรัล พระราม 9',
+  'เซ็นทรัล พระราม 3',
+  'เซ็นทรัล เวสต์เกต',
+  'เซ็นทรัล อีสต์วิลล์',
+  'เซ็นทรัล บางนา',
+  'เซ็นทรัล แจ้งวัฒนะ',
+  'เดอะมอลล์ ท่าพระ',
+  'เดอะมอลล์ งามวงศ์วาน',
+  'เดอะมอลล์ บางแค',
+  'เดอะมอลล์ บางกะปิ',
+  'เอ็มโพเรียม',
+  'เอ็มควอเทียร์',
+  'เอ็มสเฟียร์'
+];
+
+// ── Settings & Panel Control ─────────────────────────────────────────────────
+function toggleSettings() {
+  const p = document.getElementById('settings-panel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+function loadSettings(){
+  const url = localStorage.getItem('sheet_url') || 'https://script.google.com/macros/s/AKfycbwa_dqL8IeuwjunZ3v6MO4pR_axpvQ_pHtq6KmC7WuFF09bGXN3HMR783Yf29m3t6ul/exec';
+  
+  document.getElementById('sheet-url').value = url;
+  buildBranches();
+}
+
+function saveSettings(){
+  localStorage.setItem('sheet_url', document.getElementById('sheet-url').value);
+}
+
+function clearAll(){
+  if(!confirm('Clear all saved data? This cannot be undone.')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+function buildBranches(){
+  const search = (document.getElementById('branch-search')?.value || '').trim().toLowerCase();
+  const names = DEPARTMENT_STORES.filter(n=>n.toLowerCase().includes(search));
+  const sel = document.getElementById('branch-sel');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select branch —</option>';
+  names.forEach(n=>{
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    if(n===cur) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+// Initialize settings structure
+loadSettings();
+
+// ── Cord & Payment ───────────────────────────────────────────────────────────
+function setCord(price){
+  cord=price;
+  document.getElementById('c150').classList.toggle('on',price===150);
+  document.getElementById('c200').classList.toggle('on',price===200);
+  calc();
+}
+
+function setPayment(p){
+  payment=p;
+  document.getElementById('pay-cash').classList.toggle('on',p==='cash');
+  document.getElementById('pay-scan').classList.toggle('on',p==='scan');
+}
+
+// ── Bead Mechanics ───────────────────────────────────────────────────────────
+function addName(text, type){
+  text=text.toUpperCase().replace(/\s/g,'');
+  if(!text) return;
+  entries.push({id:eid++, kind:'name', text, type});
+  render(); calc();
+}
+
+function addDeco(){
+  const ex=entries.find(e=>e.kind==='deco');
+  if(ex){ ex.count++; }
+  else { entries.push({id:eid++, kind:'deco', count:1}); }
+  render(); calc();
+}
+
+function addCustom(){
+  const input=document.getElementById('bn').value.trim();
+  const type=document.getElementById('bt').value;
+  if(!input) return;
+  addName(input, type);
+  document.getElementById('bn').value='';
+}
+
+function cycleNameType(id){
+  const e=entries.find(e=>e.id===id); if(!e||e.kind!=='name') return;
+  e.type=e.type==='metallic_letter'?'regular_letter':'metallic_letter';
+  render(); calc();
+}
+
+function changeDecoCount(id,delta){
+  const e=entries.find(e=>e.id===id); if(!e) return;
+  e.count=Math.max(1,(e.count||1)+delta); render(); calc();
+}
+
+function setDecoCount(id,value){
+  const e=entries.find(e=>e.id===id); if(!e) return;
+  const count=parseInt(value,10);
+  e.count=Number.isFinite(count)&&count>0?count:1;
+  render(); calc();
+}
+
+function removeEntry(id){
+  entries=entries.filter(e=>e.id!==id); render(); calc();
+}
+
+function addFreeBeads(items, type, count, price){
+  for(let i=0;i<count;i++) items.push({type, price});
+}
+
+// ── Render Interface ─────────────────────────────────────────────────────────
+function render(){
+  const list=document.getElementById('bead-list');
+  const card=document.getElementById('bead-card');
+  const countLabel=document.getElementById('bead-count-label');
+  if(!entries.length){card.style.display='none';return;}
+  card.style.display='block';
+  let totalBeads=0;
+  entries.forEach(e=>{ totalBeads+=e.kind==='name'?e.text.length:(e.count||1); });
+  countLabel.textContent=`· ${totalBeads} beads total`;
+  list.innerHTML=entries.map(e=>{
+    if(e.kind==='name'){
+      const isMet=e.type==='metallic_letter';
+      const price=isMet?20:10;
+      const total=price*e.text.length;
+      const badge=isMet
+        ?`<button class="tb t-met" onclick="cycleNameType(${e.id})">✦ metallic 20฿</button>`
+        :`<button class="tb t-reg" onclick="cycleNameType(${e.id})">○ regular 10฿</button>`;
+      const sub=`<span style="font-size:11px;color:#aaa;font-weight:400;margin-left:4px">${e.text.length} letters = ${total} ฿</span>`;
+      return `<div class="bead-row"><div class="bl">${e.text}${sub}</div>${badge}<button class="db" onclick="removeEntry(${e.id})">×</button></div>`;
+    } else {
+      return `<div class="bead-row">
+        <div class="bl">Deco bead <span style="font-size:11px;color:#aaa;font-weight:400">10 ฿ each</span></div>
+        <span class="tb t-oth">● deco</span>
+        <div class="cw">
+          <button class="cb2" onclick="changeDecoCount(${e.id},-1)">−</button>
+          <input class="cv" type="number" min="1" inputmode="numeric" value="${e.count||1}" onchange="setDecoCount(${e.id},this.value)" onblur="setDecoCount(${e.id},this.value)"/>
+          <button class="cb2" onclick="changeDecoCount(${e.id},1)">+</button>
+        </div>
+        <button class="db" onclick="removeEntry(${e.id})">×</button>
+      </div>`;
+    }
+  }).join('');
+}
+
+// ── Calculations ─────────────────────────────────────────────────────────────
+function getTotal(){
+  if(!cord) return 0;
+  return cord + getPricing().beadTotal;
+}
+
+function getPricing(){
+  let metC=0, regC=0, decoC=0;
+  entries.forEach(e=>{
+    if(e.kind==='name'){
+      if(e.type==='metallic_letter') metC+=e.text.length;
+      else regC+=e.text.length;
+    } else {
+      decoC+=(e.count||1);
+    }
+  });
+
+  const paid = [];
+  const free = {metallic:0, regular:0, deco:0, total:0};
+  const beads = [];
+  addFreeBeads(beads, 'metallic', metC, 20);
+  addFreeBeads(beads, 'regular', regC, 10);
+  addFreeBeads(beads, 'deco', decoC, 10);
+
+  beads.forEach(b=>{
+    if(free.total<5){
+      free[b.type]++;
+      free.total++;
+    } else {
+      paid.push(b);
+    }
+  });
+
+  const beadTotal = paid.reduce((sum,b)=>sum+b.price,0);
+  return {
+    metC,
+    regC,
+    decoC,
+    free,
+    beadTotal,
+    metallicTotal: metC*20,
+    regularTotal: regC*10,
+    decoTotal: decoC*10,
+  };
+}
+
+function calc(){
+  if(!cord){
+    document.getElementById('tot').innerHTML='— <span>฿</span>';
+    document.getElementById('bd').innerHTML='Select cord type to begin.';
+    return;
+  }
+
+  const pricing = getPricing();
+  const grand = cord + pricing.beadTotal;
+  document.getElementById('tot').innerHTML=`${grand} <span>฿</span>`;
+
+  let lines=[`Cord — ${cord} ฿`];
+  if(pricing.metC>0)   lines.push(`Metallic letters × ${pricing.metC} — ${pricing.metallicTotal} ฿`);
+  if(pricing.regC>0)   lines.push(`Regular letters × ${pricing.regC} — ${pricing.regularTotal} ฿`);
+  if(pricing.decoC>0)  lines.push(`Deco beads × ${pricing.decoC} — ${pricing.decoTotal} ฿`);
+  if(pricing.free.total>0){
+    const freeParts = [];
+    if(pricing.free.metallic>0) freeParts.push(`metallic × ${pricing.free.metallic}`);
+    if(pricing.free.regular>0) freeParts.push(`regular × ${pricing.free.regular}`);
+    if(pricing.free.deco>0) freeParts.push(`deco × ${pricing.free.deco}`);
+    lines.push(`Free promo — ${freeParts.join(', ')} <span class="ft">FREE</span>`);
+  }
+  lines.push('Clip — free');
+  document.getElementById('bd').innerHTML=lines.join('<br>');
+}
+
+// ── Submit to Google Sheet ────────────────────────────────────────────────────
+async function submitOrder(){
+  const branch   = document.getElementById('branch-sel').value;
+  const url      = document.getElementById('sheet-url').value.trim();
+
+  if(!branch)   { showSubStatus('err','❌ Please select a branch.'); return; }
+  if(!cord)     { showSubStatus('err','❌ Please select cord type.'); return; }
+  if(!entries.length){ showSubStatus('err','❌ Please add at least one bead.'); return; }
+  if(!payment)  { showSubStatus('err','❌ Please select payment method.'); return; }
+  if(!url)      { showSubStatus('err','❌ No Google Sheet URL. Tap ⚙️ Setup to add it.'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='Saving...';
+
+  let beadSummary = entries.map(e=>{
+    if(e.kind==='name') return e.text;
+    return `Deco×${e.count||1}`;
+  }).join(', ');
+
+  let metC=0,regC=0,decoC=0;
+  entries.forEach(e=>{
+    if(e.kind==='name'){ if(e.type==='metallic_letter') metC+=e.text.length; else regC+=e.text.length; }
+    else decoC+=(e.count||1);
+  });
+
+  const total = getTotal();
+  const now   = new Date();
+  const dateStr = now.toLocaleDateString('th-TH');
+  const timeStr = now.toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+
+  const payload = {
+    date:        dateStr,
+    time:        timeStr,
+    branch:      branch,
+    cord:        `${cord} ฿`,
+    beads:       beadSummary,
+    metallic:    metC,
+    regular:     regC,
+    deco:        decoC,
+    total:       total,
+    payment:     payment==='cash'?'💵 Cash':'📱 Scan to Pay',
+  };
+
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode:   'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body:   JSON.stringify(payload),
+    });
+    showSubStatus('ok', `✓ Saved! ${branch} · ${cord} ฿ cord · ${total} ฿ total`);
+    btn.textContent='✓ Save to Google Sheet';
+    btn.disabled=false;
+    setTimeout(()=>resetAll(), 2000);
+  } catch(e){
+    showSubStatus('err','❌ Failed to save. Check your URL.');
+    btn.textContent='✓ Save to Google Sheet';
+    btn.disabled=false;
+  }
+}
+
+function showSubStatus(type, msg){
+  const el=document.getElementById('sub-status');
+  el.style.display='block';
+  el.className='sub-status '+(type==='ok'?'sub-ok':'sub-err');
+  el.textContent=msg;
+}
+
+function resetAll(){
+  cord=null; entries=[]; payment=null;
+  document.getElementById('c150').classList.remove('on');
+  document.getElementById('c200').classList.remove('on');
+  document.getElementById('pay-cash').classList.remove('on');
+  document.getElementById('pay-scan').classList.remove('on');
+  document.getElementById('sub-status').style.display='none';
+  render(); calc();
+}
+</script>
+</body>
+</html>
